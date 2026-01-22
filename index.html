@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pomodoro Timer</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background-color: #fafafa;
+        color: #222;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      #container {
+        width: 320px;
+        text-align: center;
+      }
+
+      h1 {
+        font-size: 24px;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: #444;
+      }
+
+      #mode {
+        font-size: 12px;
+        letter-spacing: 1.2px;
+        color: #999;
+        margin-bottom: 30px;
+      }
+
+      #timer {
+        font-size: 96px;
+        font-weight: 500;
+        margin-bottom: 30px;
+      }
+
+      #button-container {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      button {
+        background: none;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 10px 16px;
+        font-size: 14px;
+        cursor: pointer;
+        color: #333;
+        transition:
+          background 0.2s,
+          border-color 0.2s;
+      }
+
+      button:hover {
+        background-color: #f1f1f1;
+      }
+
+      #mode-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .mode-btn {
+        border: none;
+        font-size: 16px;
+        color: #888;
+      }
+
+      .mode-btn:hover {
+        color: #222;
+        background: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="container">
+      <h1>Pomodoro</h1>
+      <div id="mode">WORK</div>
+
+      <div id="timer">
+        <span id="minutes">25</span>:<span id="seconds">00</span>
+      </div>
+
+      <div id="button-container">
+        <button id="start">Start</button>
+        <button id="stop">Stop</button>
+        <button id="reset">Reset</button>
+      </div>
+
+      <div id="mode-buttons">
+        <button id="work" class="mode-btn">Work</button>
+        <button id="break" class="mode-btn">Break</button>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        let defaultSeconds = 25 * 60; // tracks current mode duration
+        let totalSeconds = defaultSeconds;
+        let timerId;
+        let isTimerRunning = false;
+
+        const minutesEl = document.getElementById("minutes");
+        const secondsEl = document.getElementById("seconds");
+        const modeEl = document.getElementById("mode");
+
+        const formatTime = (time) => (time < 10 ? `0${time}` : time);
+
+        const updateDisplay = () => {
+          const minutes = Math.floor(totalSeconds / 60);
+          const seconds = totalSeconds % 60;
+          minutesEl.innerText = formatTime(minutes);
+          secondsEl.innerText = formatTime(seconds);
+        };
+
+        const stopTimer = () => {
+          clearInterval(timerId);
+          isTimerRunning = false;
+        };
+
+        document.getElementById("start").addEventListener("click", () => {
+          if (!isTimerRunning) {
+            isTimerRunning = true;
+            timerId = setInterval(() => {
+              totalSeconds--;
+
+              if (totalSeconds <= 0) {
+                stopTimer();
+                totalSeconds = 0;
+              }
+
+              updateDisplay();
+            }, 1000);
+          }
+        });
+
+        document.getElementById("stop").addEventListener("click", stopTimer);
+
+        document.getElementById("reset").addEventListener("click", () => {
+          stopTimer();
+          totalSeconds = defaultSeconds;
+          updateDisplay();
+        });
+
+        document.getElementById("work").addEventListener("click", () => {
+          stopTimer();
+          defaultSeconds = 25 * 60;
+          totalSeconds = defaultSeconds;
+          modeEl.innerText = "WORK";
+          updateDisplay();
+        });
+
+        document.getElementById("break").addEventListener("click", () => {
+          stopTimer();
+          defaultSeconds = 5 * 60;
+          totalSeconds = defaultSeconds;
+          modeEl.innerText = "BREAK";
+          updateDisplay();
+        });
+
+        updateDisplay();
+      });
+    </script>
+  </body>
+</html>
